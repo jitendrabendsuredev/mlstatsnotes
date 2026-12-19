@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Statistics for ML: Part 3 Detailed Notes (Chapters 7 and 8)</title>
+<style>
+:root{--bg:#fbfaf6;--ink:#14213d;--blue:#1f5fbf;--yellow:#ffd43b;--green:#12805c;--red:#c0392b;--card:#fff;--line:#d9dfec;--code:#10192e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1630;--ink:#f1f4fb;--blue:#7fb0ff;--card:#17214a;--line:#2b3a70;--green:#4fd1a1;--red:#ff8a7a}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.75 "Segoe UI",system-ui,sans-serif}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:8px 16px;display:flex;gap:8px;overflow-x:auto;white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none;font-size:.85em;font-weight:700;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:2px 12px}
+nav a:hover{background:var(--yellow);color:#14213d;border-color:var(--yellow)}
+main{max-width:920px;margin:0 auto;padding:20px 18px 60px}
+h1{font-size:clamp(32px,6vw,54px);line-height:1.1;margin:.3em 0 .2em}
+h2{font-size:clamp(24px,4vw,34px);border-left:10px solid var(--yellow);padding-left:.4em;margin:1.8em 0 .5em}
+h3{color:var(--blue);margin:1.3em 0 .2em}
+p{margin:.55em 0}
+.box{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 18px;margin:14px 0}
+.box.y{border-color:var(--yellow)}.box.g{border-color:var(--green)}.box.r{border-color:var(--red)}
+.box b.t{display:block;color:var(--blue)}.box.r b.t{color:var(--red)}.box.g b.t{color:var(--green)}
+pre{background:var(--code);color:#eaf1ff;border-radius:12px;padding:12px 16px;margin:10px 0;font:15px/1.5 Consolas,"Courier New",monospace;overflow:auto}
+pre .o{color:#7ee0a8}pre .c{color:#9fb3d9}
+code{background:rgba(31,95,191,.14);padding:1px 7px;border-radius:6px;font-family:Consolas,monospace;font-size:.92em}
+ul,ol{margin:.4em 0;padding-left:1.3em}li{margin:.3em 0}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:.92em}
+th,td{border:2px solid var(--line);padding:6px 12px;text-align:left}
+th{background:var(--blue);color:#fff}
+svg{width:100%;max-width:460px;height:auto;display:block;margin:10px auto;background:var(--card);border:2px solid var(--line);border-radius:14px}
+svg text{fill:var(--ink);font:13px Segoe UI,sans-serif}
+details{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 16px;margin:8px 0}
+summary{cursor:pointer;font-weight:700}
+@media print{nav{display:none}h2{page-break-before:always}body{font-size:15px}}
+</style>
+</head>
+<body>
+<nav><a href="#c7">Ch 7 Probability</a><a href="#c8">Ch 8 Hypothesis Testing</a><a href="#pq">Practice</a></nav>
+<main>
+<h1>Statistics for Machine Learning 📊<br><small>Part 3: Chapters 7 and 8 (detailed)</small></h1>
+<p>Part 3 teaches how to measure <b>chance</b> (probability) and how to <b>decide with evidence</b> (hypothesis testing). These two are the base of Logistic Regression, Naive Bayes, A/B testing and model comparison.</p>
+
+<h2 id="c7">Chapter 7: Probability</h2>
+<h3>7.1 Basic words</h3>
+<table><tr><th>Word</th><th>Meaning</th><th>Example (rolling a dice)</th></tr><tr><td>Experiment</td><td>An action with uncertain result</td><td>Rolling a dice</td></tr><tr><td>Outcome</td><td>One possible result</td><td>Getting 4</td></tr><tr><td>Sample space (S)</td><td>List of all outcomes</td><td>S = {1, 2, 3, 4, 5, 6}</td></tr><tr><td>Event</td><td>Outcomes we are interested in</td><td>Number greater than 4 = {5, 6}</td></tr></table>
+<h3>7.2 Probability formula</h3>
+<div class="box y"><b class="t">Formula</b>P(event) = number of favourable outcomes ÷ total number of outcomes</div>
+<ul><li>It is always between <b>0</b> (impossible) and <b>1</b> (certain). We can also write it as a percentage.</li><li>Coin, head: 1 ÷ 2 = <b>0.5</b></li><li>Dice, number greater than 4: 2 ÷ 6 = <b>0.33</b></li><li>Pack of 52 cards, a king: 4 ÷ 52 = <b>0.077</b></li><li>Customers: 20 of 100 left the company → P(churn) = 20 ÷ 100 = <b>0.2</b></li></ul>
+<h3>7.3 Rule 1: Complement ("NOT")</h3>
+<p><code>P(not A) = 1 − P(A)</code>. If P(rain) = 0.3, then P(no rain) = 1 − 0.3 = <b>0.7</b>. Useful when "not happening" is easier to count.</p>
+<h3>7.4 Rule 2: Addition ("OR")</h3>
+<div class="box y"><b class="t">Formula</b>P(A or B) = P(A) + P(B) − P(A and B)</div>
+<p>We subtract the overlap, because it was counted twice. Example: one card, P(king or heart) = 4/52 + 13/52 − 1/52 = 16/52 = <b>0.31</b> (the king of hearts is both). Dice: P(even or greater than 4) = 3/6 + 2/6 − 1/6 = 4/6 = <b>0.67</b> (the number 6 is both).</p>
+<h3>7.5 Rule 3: Multiplication ("AND") for independent events</h3>
+<p>Two events are <b>independent</b> if one does not change the other (two different dice, two coin tosses).</p>
+<p><code>P(A and B) = P(A) × P(B)</code>. Both dice show 6: 1/6 × 1/6 = 1/36 = <b>0.028</b>. Two heads in a row: 0.5 × 0.5 = <b>0.25</b>.</p>
+<h3>7.6 Conditional probability</h3>
+<p><code>P(A | B)</code> reads "probability of A <b>given that</b> B has happened". The sample space shrinks to B only. Example: 200 customers.</p>
+<table><tr><th></th><th>Churned</th><th>Stayed</th><th>Total</th></tr><tr><th>Premium plan</th><td>10</td><td>90</td><td>100</td></tr><tr><th>Basic plan</th><td>40</td><td>60</td><td>100</td></tr><tr><th>Total</th><td>50</td><td>150</td><td>200</td></tr></table>
+<ul><li>Overall: P(churn) = 50 ÷ 200 = <b>0.25</b></li><li>P(churn | premium) = 10 ÷ 100 = <b>0.10</b></li><li>P(churn | basic) = 40 ÷ 100 = <b>0.40</b></li></ul>
+<p>Knowing the plan changes the chance a lot. This is exactly what an ML model does: it uses known information (features) to update the chance of the target.</p>
+<h3>7.7 Bayes theorem (used in Naive Bayes)</h3>
+<div class="box y"><b class="t">Formula</b>P(A | B) = P(B | A) × P(A) ÷ P(B)</div>
+<p><b>Spam example.</b> 20% of all emails are spam. The word "offer" appears in 60% of spam emails and in 5% of normal emails. An email contains "offer". What is the chance it is spam?</p>
+<ol><li>P(spam) = 0.2, P(normal) = 0.8</li><li>P(offer) = 0.2 × 0.6 + 0.8 × 0.05 = 0.12 + 0.04 = <b>0.16</b></li><li>P(spam | offer) = (0.6 × 0.2) ÷ 0.16 = 0.12 ÷ 0.16 = <b>0.75</b></li></ol>
+<p>Before seeing the word, spam chance was 20%. After seeing "offer", it becomes 75%. This updating of belief with new evidence is Bayes theorem.</p>
+<pre>p_spam, p_offer_spam, p_offer_normal = 0.2, 0.6, 0.05
+p_offer = p_spam * p_offer_spam + (1 - p_spam) * p_offer_normal
+print(round(p_offer, 2))
+print(round(p_spam * p_offer_spam / p_offer, 2))
+<span class="o">0.16
+0.75</span></pre>
+<div class="box g"><b class="t">Use in ML</b><b>Logistic Regression</b> outputs a probability (churn = 0.82), and we choose a cut-off like 0.5. <b>Naive Bayes</b> applies Bayes theorem for spam detection and text classification. <b>Classification models</b> in general predict the class with the highest probability.</div>
+
+<h2 id="c8">Chapter 8: Hypothesis Testing</h2>
+<h3>8.1 The idea</h3>
+<p>A company claims "our average delivery time is 30 minutes". We check some orders and find 32 minutes. Is the claim wrong, or is 32 just a normal ups and downs of a sample? <b>Hypothesis testing</b> answers this with a clear rule instead of a guess.</p>
+<div class="box g"><b class="t">Court analogy</b>In a court, the accused is <b>innocent until proven guilty</b>. We keep the original claim (H0) unless the evidence against it is strong enough. If the evidence is weak, we do not say "innocent proven", we only say "not enough evidence to reject".</div>
+<h3>8.2 Key words</h3>
+<table><tr><th>Word</th><th>Meaning</th></tr><tr><td>H0 (null hypothesis)</td><td>The default claim: nothing has changed. Example: μ = 30 minutes</td></tr><tr><td>H1 (alternative)</td><td>What we suspect: something has changed. Example: μ ≠ 30 minutes</td></tr><tr><td>Significance level α</td><td>The risk of wrong rejection we accept. Usually 0.05 (5%)</td></tr><tr><td>Test statistic</td><td>One number from the sample (z or t) showing how far it is from H0</td></tr><tr><td>p-value</td><td>The chance of getting a result this extreme <b>if H0 were true</b></td></tr></table>
+<h3>8.3 The 5 steps</h3>
+<ol><li>Write H0 and H1.</li><li>Choose α (usually 0.05).</li><li>Calculate the test statistic from the sample.</li><li>Find the p-value (or compare with the critical value).</li><li><b>If p &lt; α → reject H0. If p ≥ α → fail to reject H0.</b></li></ol>
+<h3>8.4 Z-test: full example</h3>
+<p>Claim: average delivery time μ = 30 min. Known σ = 6 min. We check <b>n = 36</b> orders and get sample mean = <b>32 min</b>.</p>
+<ol><li>H0: μ = 30. H1: μ ≠ 30 (two-tailed, because slower or faster both matter).</li><li>α = 0.05.</li><li>z = (sample mean − μ) ÷ (σ ÷ √n) = (32 − 30) ÷ (6 ÷ √36) = 2 ÷ 1 = <b>2</b></li><li>For z = 2, the two-tailed p-value = <b>0.0455</b>.</li><li>0.0455 &lt; 0.05, so <b>reject H0</b>. Delivery is really different from 30 minutes.</li></ol>
+<svg id="rej" viewBox="0 0 400 240" role="img" aria-label="Bell curve with rejection regions beyond plus and minus 1.96 and our z equal to 2 inside the right region"></svg>
+<p>The red areas (2.5% on each side) are the <b>rejection region</b>, beyond z = ±1.96. Our z = 2 falls inside the red area, so we reject H0. If z had been 1.5, it would be in the blue area, and we would fail to reject.</p>
+<pre>from scipy.stats import norm
+z = (32 - 30) / (6 / 36 ** 0.5)
+p = 2 * (1 - norm.cdf(abs(z)))
+print(z, round(p, 4))
+<span class="o">2.0 0.0455</span></pre>
+<p><b>One-tailed:</b> if we only suspect it is <i>slower</i> (H1: μ &gt; 30), the p-value is half: 1 − norm.cdf(2) = 0.0228.</p>
+<h3>8.5 What the p-value means (and does not)</h3>
+<ul><li>Small p-value = our sample is very unlikely if H0 were true = <b>strong evidence against H0</b>.</li><li>p = 0.0455 does <b>not</b> mean "4.55% chance that H0 is true". It means: if H0 were true, such a result would appear only 4.55% of the time.</li><li>A small p-value shows the change is <b>real</b>, not that it is <b>big or important</b>.</li></ul>
+<h3>8.6 Two types of errors</h3>
+<table><tr><th></th><th>H0 is really true</th><th>H0 is really false</th></tr><tr><th>We reject H0</th><td><b>Type I error</b> (false alarm). Chance = α</td><td>Correct</td></tr><tr><th>We fail to reject H0</th><td>Correct</td><td><b>Type II error</b> (missed detection)</td></tr></table>
+<p>Example: a medicine test. Type I = we say the medicine works, but it does not. Type II = the medicine really works, but we miss it. Lowering α reduces Type I errors but increases Type II errors.</p>
+<h3>8.7 t-test: when σ is unknown</h3>
+<p>In real life we rarely know the population SD σ, and samples are often small. Then we use the <b>t-test</b>, which uses the sample SD. Delivery times of 8 orders: 32, 29, 35, 31, 33, 30, 34, 36. Is the mean different from 30?</p>
+<pre>from scipy.stats import ttest_1samp
+data = [32, 29, 35, 31, 33, 30, 34, 36]
+t, p = ttest_1samp(data, 30)
+print(round(t, 2), p &lt; 0.05)
+<span class="o">2.89 True</span></pre>
+<p>Sample mean = 32.5, so t = 2.89 and the p-value is below 0.05 (about 0.02) → reject H0.</p>
+<h3>8.8 Which test when?</h3>
+<table><tr><th>Test</th><th>Used for</th></tr><tr><td>Z-test</td><td>Compare a mean with a claim, σ known, large sample</td></tr><tr><td>t-test</td><td>Compare means (one group, or two groups), σ unknown</td></tr><tr><td>Chi-square test</td><td>Check relation between two categorical columns</td></tr><tr><td>ANOVA</td><td>Compare means of 3 or more groups</td></tr></table>
+<div class="box g"><b class="t">Use in ML</b><b>A/B testing:</b> does the new website design really increase sales? <b>Model comparison:</b> is model B truly better than model A or just lucky on this data? <b>Feature selection:</b> is this feature related to the target? (chi-square, ANOVA)</div>
+
+<h2 id="pq">Practice Questions (click to see the answer)</h2>
+<details><summary>Q1. P(rolling an even number)? P(not even)?</summary>Even = {2, 4, 6}, so 3 ÷ 6 = 0.5. Not even = 1 − 0.5 = 0.5.</details>
+<details><summary>Q2. Two dice are rolled. Probability that the sum is 7?</summary>Favourable pairs: (1,6) (2,5) (3,4) (4,3) (5,2) (6,1) = 6. Total = 36. P = 6 ÷ 36 = 0.17.</details>
+<details><summary>Q3. Using the churn table, find P(churn | basic plan).</summary>40 ÷ 100 = 0.40.</details>
+<details><summary>Q4. 30% of emails are spam. "Free" appears in 50% of spam and in 10% of normal emails. Find P(spam | "free").</summary>P(free) = 0.3 × 0.5 + 0.7 × 0.1 = 0.15 + 0.07 = 0.22. P(spam | free) = 0.15 ÷ 0.22 = 0.68.</details>
+<details><summary>Q5. A battery is claimed to last 10 hours. Write H0 and H1.</summary>H0: μ = 10 hours. H1: μ ≠ 10 hours.</details>
+<details><summary>Q6. p-value = 0.07 and α = 0.05. What is the decision?</summary>0.07 is greater than 0.05, so fail to reject H0 (not enough evidence).</details>
+<details><summary>Q7. μ = 50, σ = 10, n = 25, sample mean = 54. Find z and decide at α = 0.05 (two-tailed).</summary>z = (54 − 50) ÷ (10 ÷ √25) = 4 ÷ 2 = 2. |z| = 2 is more than 1.96, so reject H0.</details>
+<details><summary>Q8. Explain Type I and Type II error in a spam filter.</summary>Type I: a normal email is marked as spam (false alarm). Type II: a spam email is allowed into the inbox (missed detection).</details>
+</main>
+<script>
+(function(){
+var p=[],L=[],Rr=[],b='';
+for(var x=-3.5;x<=3.51;x+=.1){var X=200+x*50,Y=200-170*Math.exp(-x*x/2);p.push(X.toFixed(1)+','+Y.toFixed(1))}
+function area(a,z){var q=[];for(var x=a;x<=z+.001;x+=.05)q.push((200+x*50).toFixed(1)+','+(200-170*Math.exp(-x*x/2)).toFixed(1));return '<polygon points="'+(200+a*50)+',200 '+q.join(' ')+' '+(200+z*50)+',200" fill="#c0392b" opacity=".6"/>'}
+b+=area(-3.5,-1.96)+area(1.96,3.5)+'<polyline points="'+p.join(' ')+'" fill="none" stroke="#1f5fbf" stroke-width="3"/><line x1="20" y1="200" x2="380" y2="200" stroke="#888"/>';
+[[-1.96,'-1.96'],[0,'0'],[1.96,'+1.96']].forEach(function(t){b+='<text x="'+(200+t[0]*50)+'" y="218" text-anchor="middle">'+t[1]+'</text>'});
+b+='<line x1="300" y1="40" x2="300" y2="200" stroke="#ffd43b" stroke-width="3"/><text x="300" y="34" text-anchor="middle">our z = 2</text><text x="200" y="120" text-anchor="middle" font-weight="700">95% keep H0</text><text x="62" y="170" text-anchor="middle">2.5%</text><text x="338" y="170" text-anchor="middle">2.5%</text><text x="200" y="236" text-anchor="middle">Red = reject H0</text>';
+document.getElementById('rej').innerHTML=b;
+})();
+</script>
+</body>
+</html>

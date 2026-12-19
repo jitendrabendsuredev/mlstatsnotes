@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Statistics for ML: Part 1 Detailed Notes (Chapters 1 to 4)</title>
+<style>
+:root{--bg:#fbfaf6;--ink:#14213d;--blue:#1f5fbf;--yellow:#ffd43b;--green:#12805c;--red:#c0392b;--card:#fff;--line:#d9dfec;--code:#10192e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1630;--ink:#f1f4fb;--blue:#7fb0ff;--card:#17214a;--line:#2b3a70;--green:#4fd1a1;--red:#ff8a7a}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.75 "Segoe UI",system-ui,sans-serif}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:8px 16px;display:flex;gap:8px;overflow-x:auto;white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none;font-size:.85em;font-weight:700;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:2px 12px}
+nav a:hover{background:var(--yellow);color:#14213d;border-color:var(--yellow)}
+main{max-width:920px;margin:0 auto;padding:20px 18px 60px}
+h1{font-size:clamp(32px,6vw,54px);line-height:1.1;margin:.3em 0 .2em}
+h2{font-size:clamp(24px,4vw,34px);border-left:10px solid var(--yellow);padding-left:.4em;margin:1.8em 0 .5em}
+h3{color:var(--blue);margin:1.3em 0 .2em}
+p{margin:.55em 0}
+.box{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 18px;margin:14px 0}
+.box.y{border-color:var(--yellow)}.box.g{border-color:var(--green)}.box.r{border-color:var(--red)}
+.box b.t{display:block;color:var(--blue)}.box.r b.t{color:var(--red)}.box.g b.t{color:var(--green)}
+pre{background:var(--code);color:#eaf1ff;border-radius:12px;padding:12px 16px;margin:10px 0;font:15px/1.5 Consolas,"Courier New",monospace;overflow:auto}
+pre .o{color:#7ee0a8}pre .c{color:#9fb3d9}
+code{background:rgba(31,95,191,.14);padding:1px 7px;border-radius:6px;font-family:Consolas,monospace;font-size:.92em}
+ul,ol{margin:.4em 0;padding-left:1.3em}li{margin:.3em 0}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:.92em}
+th,td{border:2px solid var(--line);padding:6px 12px;text-align:left}
+th{background:var(--blue);color:#fff}
+svg{width:100%;max-width:460px;height:auto;display:block;margin:10px auto;background:var(--card);border:2px solid var(--line);border-radius:14px}
+svg text{fill:var(--ink);font:13px Segoe UI,sans-serif}
+details{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 16px;margin:8px 0}
+summary{cursor:pointer;font-weight:700}
+@media print{nav{display:none}h2{page-break-before:always}body{font-size:15px}}
+</style>
+</head>
+<body>
+<nav><a href="#c1">Ch 1 Basics</a><a href="#c2">Ch 2 Data Types</a><a href="#c3">Ch 3 Mean Median Mode</a><a href="#c4">Ch 4 Spread</a><a href="#pq">Practice</a></nav>
+<main>
+<h1>Statistics for Machine Learning 📊<br><small>Part 1: Chapters 1 to 4 (detailed)</small></h1>
+<p>These notes are written for <b>complete freshers</b>. Every idea is explained from zero, with a real-life example, step-by-step calculation and Python code. Read slowly, run each code in Google Colab, then solve the practice questions at the end.</p>
+<div class="box y"><b class="t">Coming in Part 2 and Part 3</b>Distribution and Skewness, Correlation, Probability, Hypothesis Testing.</div>
+
+<h2 id="c1">Chapter 1: What is Statistics?</h2>
+<h3>1.1 The meaning</h3>
+<p>Every day we meet numbers: marks, prices, temperature, cricket scores, bank balance. <b>Statistics</b> is the subject that teaches us how to <b>collect</b> such numbers, <b>arrange</b> them, <b>understand</b> them and <b>take decisions</b> from them.</p>
+<p>Think of a shopkeeper. He looks at last month's sales, finds the average day, finds the best and worst day, and decides how much stock to buy. This is statistics, even if he never used the word.</p>
+<h3>1.2 Why do we need it for Machine Learning?</h3>
+<p>Machine Learning (ML) means a computer learns patterns from <b>data</b>. But real data is messy: some values are missing, some are wrong, some are extremely large. If we feed such data without understanding it, the model gives wrong answers. Statistics helps us:</p>
+<ol><li><b>Understand</b> the data: what is a typical value, how much does it vary?</li><li><b>Clean</b> the data: fill missing values, find outliers.</li><li><b>Prepare</b> the data: scaling, choosing useful columns.</li><li><b>Judge</b> the model: is the result really good, or just luck?</li></ol>
+<h3>1.3 Key words you must know</h3>
+<table><tr><th>Word</th><th>Simple meaning</th><th>Example</th></tr>
+<tr><td>Data</td><td>Facts and numbers we collect</td><td>Ages of 5 customers: 25, 30, 22, 41, 35</td></tr>
+<tr><td>Observation / Record / Row</td><td>One entry in the data</td><td>One customer</td></tr>
+<tr><td>Variable / Feature / Column</td><td>One property we measure</td><td>Age, salary, city</td></tr>
+<tr><td>Target</td><td>The column ML must predict</td><td>Will the customer leave? (yes/no)</td></tr>
+<tr><td>Population</td><td>The whole group we are interested in</td><td>All 1,00,000 customers of a company</td></tr>
+<tr><td>Sample</td><td>A small part taken from the population</td><td>500 customers we surveyed</td></tr></table>
+<div class="box g"><b class="t">Real-life example of Population and Sample</b>When your mother cooks rice, she presses <b>one grain</b> to check if the whole pot is cooked. The pot is the population, the one grain is the sample. We use samples because checking everyone is too costly or too slow.</div>
+<h3>1.4 A small dataset</h3>
+<p>This is how data looks in ML. Each row is a customer, each column is a feature.</p>
+<table><tr><th>Name</th><th>Age</th><th>Salary</th><th>City</th><th>Left company?</th></tr><tr><td>Amit</td><td>25</td><td>45000</td><td>Pune</td><td>No</td></tr><tr><td>Sneha</td><td>30</td><td>52000</td><td>Mumbai</td><td>Yes</td></tr><tr><td>Rahul</td><td>41</td><td>78000</td><td>Pune</td><td>No</td></tr></table>
+<p>Here, Age, Salary and City are features. "Left company?" is the target.</p>
+<h3>1.5 Two branches of statistics</h3>
+<div class="wrap"><table><tr><th></th><th>Descriptive Statistics</th><th>Inferential Statistics</th></tr><tr><td>Job</td><td>Describe the data we already have</td><td>Use a sample to conclude about the whole population</td></tr><tr><td>Tools</td><td>Mean, median, mode, SD, charts</td><td>Hypothesis testing, confidence interval, prediction</td></tr><tr><td>Example</td><td>The average marks of our class is 72</td><td>From 100 voters surveyed, we say 60% of the city will vote for A</td></tr></table></div>
+<p>In Part 1 we study descriptive statistics. Inferential statistics comes in later parts.</p>
+<h3>1.6 Steps of a statistics task</h3>
+<ol><li>Collect data</li><li>Clean it (missing values, mistakes)</li><li>Describe it (average, spread, charts)</li><li>Analyse it (relations, tests)</li><li>Decide and explain the result</li></ol>
+
+<h2 id="c2">Chapter 2: Types of Data</h2>
+<p>Different types of data need different methods. You can find an average of salaries, but not an average of city names. So the first question for every column is: <b>what type is it?</b></p>
+<h3>2.1 Big picture</h3>
+<table><tr><th>Main type</th><th>Sub-type</th><th>How to recognise</th><th>Examples</th></tr>
+<tr><td rowspan="2"><b>Numerical</b><br>(quantitative)</td><td>Discrete</td><td>We <b>count</b> it. Only whole numbers.</td><td>Children in a family, items in cart, goals scored</td></tr>
+<tr><td>Continuous</td><td>We <b>measure</b> it. Can have decimals.</td><td>Height 162.5 cm, weight, temperature, price ₹99.75</td></tr>
+<tr><td rowspan="2"><b>Categorical</b><br>(qualitative)</td><td>Nominal</td><td>Names or labels. <b>No order.</b></td><td>City, colour, gender, blood group</td></tr>
+<tr><td>Ordinal</td><td>Labels with a <b>meaningful order</b></td><td>Small/Medium/Large, rating 1 to 5, education level</td></tr></table>
+<h3>2.2 Each type explained</h3>
+<p><b>Discrete:</b> you can say "3 children" but never "2.5 children". There are gaps between possible values.</p>
+<p><b>Continuous:</b> between 160 cm and 161 cm there are infinite values (160.1, 160.25 ...). Anything measured with a scale or tape is continuous.</p>
+<p><b>Nominal:</b> Pune, Mumbai, Nashik are different, but Pune is not "bigger" than Mumbai. We cannot sort them in a meaningful way.</p>
+<p><b>Ordinal:</b> Small &lt; Medium &lt; Large has an order, but the gap is not measurable: we cannot say Medium is exactly 1 unit more than Small.</p>
+<h3>2.3 Quick test to find the type</h3>
+<ol><li>Is it a number you can do maths on (average makes sense)? → <b>Numerical</b>. Counted → discrete, measured → continuous.</li><li>Is it a name or label? → <b>Categorical</b>. Does order matter? Yes → ordinal, No → nominal.</li></ol>
+<div class="box r"><b class="t">Common mistake</b>PIN code, phone number and roll number look like numbers, but they are <b>labels</b> (nominal). Their average has no meaning.</div>
+<h3>2.4 In Python</h3>
+<pre>import pandas as pd
+df = pd.DataFrame({
+    "name":   ["Amit", "Sneha", "Rahul"],
+    "age":    [25, 30, 41],          <span class="c"># int  -> discrete numerical</span>
+    "salary": [45000.5, 52000.0, 78000.0],   <span class="c"># float -> continuous numerical</span>
+    "city":   ["Pune", "Mumbai", "Pune"]     <span class="c"># text  -> categorical</span>
+})
+print(df.dtypes)   <span class="c"># age = int64, salary = float64, name and city = text (object)</span></pre>
+<div class="box g"><b class="t">Why this matters in ML</b>ML models understand only numbers. Numerical columns can go in directly (usually after scaling). Categorical columns must first be <b>encoded</b>: nominal with One-Hot Encoding, ordinal with Label/Ordinal Encoding. You will learn this in Feature Engineering.</div>
+
+<h2 id="c3">Chapter 3: Mean, Median and Mode</h2>
+<p>If someone asks "how much do you study per day?", you do not list 30 days. You say "about 3 hours". That one typical number is called a <b>measure of central tendency</b>. The three main ones are mean, median and mode.</p>
+<h3>3.1 Mean (average)</h3>
+<div class="box y"><b class="t">Formula</b>Mean = (sum of all values) ÷ (number of values)</div>
+<p>Marks of 5 students: 70, 80, 80, 90, 60.</p>
+<ol><li>Sum = 70 + 80 + 80 + 90 + 60 = 380</li><li>Count = 5</li><li>Mean = 380 ÷ 5 = <b>76</b></li></ol>
+<p>Meaning: if everyone got equal marks and the total stayed the same, each would get 76.</p>
+<h3>3.2 Median (middle value)</h3>
+<p><b>Step 1:</b> sort the data. <b>Step 2:</b> pick the middle value.</p>
+<p><b>Odd count:</b> 60, 70, <b>80</b>, 80, 90 → the 3rd value → median = <b>80</b>.</p>
+<p><b>Even count:</b> take the average of the two middle values. Data 10, 20, 30, 40 → middle values 20 and 30 → (20 + 30) ÷ 2 = <b>25</b>.</p>
+<p>Meaning: half the values are below the median and half are above it.</p>
+<h3>3.3 Mode (most frequent)</h3>
+<p>The value that appears the <b>most times</b>. In 70, 80, 80, 90, 60 the value 80 appears twice, so mode = <b>80</b>.</p>
+<ul><li>Data can have <b>more than one mode</b>: 1, 2, 2, 3, 3 → modes are 2 and 3.</li><li>Mode is the <b>only</b> measure that works for categories: the most common city, the most sold shirt size.</li></ul>
+<h3>3.4 Python</h3>
+<pre>import numpy as np
+from statistics import mode, multimode
+marks = [70, 80, 80, 90, 60]
+print(np.mean(marks))
+print(np.median(marks))
+print(mode(marks))
+print(np.median([10, 20, 30, 40]))
+print(multimode([1, 2, 2, 3, 3]))
+<span class="o">76.0
+80.0
+80
+25.0
+[2, 3]</span></pre>
+<h3>3.5 The outlier problem</h3>
+<p>An <b>outlier</b> is a value very far from the others (a typing mistake, a rare rich customer, a fraud). Monthly salaries in a small office (in thousands): 20, 22, 24, 25 and the owner <b>109</b>.</p>
+<ul><li>Mean = (20 + 22 + 24 + 25 + 109) ÷ 5 = 200 ÷ 5 = <b>40</b></li><li>Median = <b>24</b></li></ul>
+<p>If we say "average salary is 40 thousand", it is misleading, because 4 out of 5 people earn about 24 thousand. The one big value dragged the mean up.</p>
+<div class="box r"><b class="t">Rule to remember</b>Mean is <b>sensitive</b> to outliers. Median is <b>robust</b> (not affected). So for salary, house price and income we usually report the median.</div>
+<h3>3.6 Which one to use?</h3>
+<table><tr><th>Situation</th><th>Use</th><th>Reason</th></tr><tr><td>Data is balanced, no outliers (exam marks)</td><td>Mean</td><td>Uses every value</td></tr><tr><td>Outliers or lopsided data (salary, house price)</td><td>Median</td><td>Not pulled by extreme values</td></tr><tr><td>Categories (city, product, colour)</td><td>Mode</td><td>Only option for labels</td></tr></table>
+<h3>3.7 Use in ML: filling missing values</h3>
+<p>Real data often has blank cells. Instead of deleting the row, we can fill the blank with a typical value: <b>mean</b> for normal numerical data, <b>median</b> for data with outliers, <b>mode</b> for categories.</p>
+<pre>s = pd.Series([10, 20, None, 40])
+print(s.fillna(round(s.mean(), 2)).tolist())
+<span class="o">[10.0, 20.0, 23.33, 40.0]</span></pre>
+<p>The mean of the three available values is (10 + 20 + 40) ÷ 3 = 23.33, and it fills the gap.</p>
+
+<h2 id="c4">Chapter 4: Spread (Range, Variance, SD, IQR)</h2>
+<h3>4.1 Why average alone is not enough</h3>
+<p>Two classes both have average marks 50.</p>
+<ul><li><b>Class A:</b> 48, 49, 50, 51, 52</li><li><b>Class B:</b> 10, 30, 50, 70, 90</li></ul>
+<svg id="dots" viewBox="0 0 400 130" role="img" aria-label="Dot plot of Class A close together and Class B widely spread, both centred at 50"></svg>
+<p>The averages are same but the classes are completely different. In Class A everyone is close to 50, in Class B marks are scattered. <b>Measures of spread</b> tell us how far the values are from the centre.</p>
+<h3>4.2 Range</h3>
+<p>Range = maximum − minimum. Class A: 52 − 48 = <b>4</b>. Class B: 90 − 10 = <b>80</b>. Easy, but it uses only two values, so one outlier can ruin it.</p>
+<h3>4.3 Variance: step by step</h3>
+<p>Idea: find how far each value is from the mean, and take the average of those distances. But some distances are negative and some positive, so they cancel out to zero. Solution: <b>square</b> each distance first.</p>
+<p>Data: 2, 4, 4, 4, 5, 5, 7, 9. Mean = 40 ÷ 8 = 5.</p>
+<div class="wrap"><table><tr><th>Value</th><td>2</td><td>4</td><td>4</td><td>4</td><td>5</td><td>5</td><td>7</td><td>9</td></tr><tr><th>Value − mean</th><td>−3</td><td>−1</td><td>−1</td><td>−1</td><td>0</td><td>0</td><td>2</td><td>4</td></tr><tr><th>Squared</th><td>9</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>4</td><td>16</td></tr></table></div>
+<ol><li>Sum of squares = 9 + 1 + 1 + 1 + 0 + 0 + 4 + 16 = <b>32</b></li><li>Variance = 32 ÷ 8 = <b>4</b></li></ol>
+<h3>4.4 Standard Deviation (SD)</h3>
+<p>Variance is in "squared units" (marks², ₹²), which is hard to imagine. So we take the square root: <b>SD = √variance = √4 = 2</b>. Now it is in the original unit. Read it as: "on average, a value is about 2 away from the mean".</p>
+<div class="box y"><b class="t">Compare our two classes</b>Class A: SD = <b>1.41</b> (very stable). Class B: SD = <b>28.28</b> (very scattered). <b>Small SD = values close to the mean. Large SD = values spread widely.</b></div>
+<h3>4.5 Population vs Sample</h3>
+<ul><li>If our data is the <b>whole population</b>, divide by <code>n</code>. (Done above: 32 ÷ 8 = 4.)</li><li>If our data is only a <b>sample</b>, divide by <code>n − 1</code>: 32 ÷ 7 = 4.57, SD = 2.14. A sample usually underestimates the real spread, so dividing by a slightly smaller number corrects it.</li></ul>
+<p>In NumPy the sample version is <code>ddof=1</code>. In pandas, <code>.std()</code> uses the sample version by default.</p>
+<h3>4.6 Quartiles and IQR</h3>
+<p>Sort the data and cut it into 4 equal parts. <b>Q1</b> = value at 25%, <b>Q2</b> = median (50%), <b>Q3</b> = value at 75%. <b>IQR = Q3 − Q1</b> is the spread of the middle 50% of data, and it is not affected by outliers.</p>
+<div class="box y"><b class="t">Outlier rule (1.5 × IQR)</b>Lower fence = Q1 − 1.5 × IQR. Upper fence = Q3 + 1.5 × IQR. Any value outside the fences is an outlier.</div>
+<p>For 2, 4, 4, 4, 5, 5, 7, 9: Q1 = 4, Q3 = 5.5, IQR = 1.5. Lower fence = 4 − 2.25 = 1.75. Upper fence = 5.5 + 2.25 = 7.75. Since 9 &gt; 7.75, <b>9 is an outlier</b>.</p>
+<h3>4.7 Python</h3>
+<pre>d = [2, 4, 4, 4, 5, 5, 7, 9]
+print(max(d) - min(d))
+print(np.var(d), np.std(d))
+print(round(np.var(d, ddof=1), 2), round(np.std(d, ddof=1), 2))
+q1, q3 = np.percentile(d, 25), np.percentile(d, 75)
+print(q1, q3, q3 - q1)
+A = [48, 49, 50, 51, 52]
+B = [10, 30, 50, 70, 90]
+print(round(np.std(A), 2), round(np.std(B), 2))
+<span class="o">7
+4.0 2.0
+4.57 2.14
+4.0 5.5 1.5
+1.41 28.28</span></pre>
+<div class="box g"><b class="t">Use in ML</b><b>Scaling:</b> StandardScaler converts every value to (value − mean) ÷ SD, so all features become comparable. <b>Outliers:</b> the IQR rule is used to find and remove bad data. <b>Model checking:</b> RMSE (a model error measure) is built from the same squared-difference idea as variance.</div>
+
+<h2 id="pq">Practice Questions (click to see the answer)</h2>
+<details><summary>Q1. Find the type of each: PIN code, number of siblings, temperature, shirt size (S/M/L), blood group.</summary>PIN code: nominal. Siblings: discrete numerical. Temperature: continuous numerical. Shirt size: ordinal. Blood group: nominal.</details>
+<details><summary>Q2. Data: 4, 8, 6, 5, 3, 2, 8, 9, 2, 5. Find mean, median and mode.</summary>Sum = 52, mean = 5.2. Sorted: 2, 2, 3, 4, 5, 5, 6, 8, 8, 9. Middle values 5 and 5, so median = 5. Modes: 2, 5 and 8 (each twice).</details>
+<details><summary>Q3. Daily sales: 100, 120, 110, 130, 540. Which average will you report?</summary>Mean = 1000 ÷ 5 = 200, median = 120. 540 is an outlier, so report the median 120.</details>
+<details><summary>Q4. Find the range of 12, 7, 19, 3, 15.</summary>19 − 3 = 16.</details>
+<details><summary>Q5. Ages 20, 22, blank, 24. Fill the blank with the mean.</summary>Mean of 20, 22, 24 = 66 ÷ 3 = 22. The blank becomes 22.</details>
+<details><summary>Q6. Find the population variance and SD of 1, 3, 5.</summary>Mean = 3. Squared differences: 4, 0, 4 = 8. Variance = 8 ÷ 3 = 2.67. SD = √2.67 = 1.63.</details>
+<details><summary>Q7. Two machines fill 1 litre bottles. Machine A has SD 2 ml, machine B has SD 15 ml. Which is better?</summary>Machine A, because a smaller SD means more consistent filling.</details>
+<details><summary>Q8. Q1 = 40, Q3 = 60. Find the IQR and the outlier fences.</summary>IQR = 20. Lower fence = 40 − 30 = 10. Upper fence = 60 + 30 = 90. Values below 10 or above 90 are outliers.</details>
+</main>
+<script>
+(function(){
+var s='<line x1="20" y1="45" x2="380" y2="45" stroke="#888"/><line x1="20" y1="105" x2="380" y2="105" stroke="#888"/><text x="20" y="22">Class A</text><text x="20" y="82">Class B</text>';
+[48,49,50,51,52].forEach(function(v){s+='<circle cx="'+(20+v*3.6)+'" cy="45" r="7" fill="#1f5fbf"/>'});
+[10,30,50,70,90].forEach(function(v){s+='<circle cx="'+(20+v*3.6)+'" cy="105" r="7" fill="#c0392b"/>'});
+s+='<line x1="200" y1="30" x2="200" y2="120" stroke="#ffd43b" stroke-width="2" stroke-dasharray="4"/><text x="200" y="128" text-anchor="middle">mean = 50</text>';
+document.getElementById('dots').innerHTML=s;
+})();
+</script>
+</body>
+</html>

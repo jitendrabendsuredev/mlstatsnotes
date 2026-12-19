@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Statistics for ML: Part 2 Detailed Notes (Chapters 5 and 6)</title>
+<style>
+:root{--bg:#fbfaf6;--ink:#14213d;--blue:#1f5fbf;--yellow:#ffd43b;--green:#12805c;--red:#c0392b;--card:#fff;--line:#d9dfec;--code:#10192e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1630;--ink:#f1f4fb;--blue:#7fb0ff;--card:#17214a;--line:#2b3a70;--green:#4fd1a1;--red:#ff8a7a}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.75 "Segoe UI",system-ui,sans-serif}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:8px 16px;display:flex;gap:8px;overflow-x:auto;white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none;font-size:.85em;font-weight:700;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:2px 12px}
+nav a:hover{background:var(--yellow);color:#14213d;border-color:var(--yellow)}
+main{max-width:920px;margin:0 auto;padding:20px 18px 60px}
+h1{font-size:clamp(32px,6vw,54px);line-height:1.1;margin:.3em 0 .2em}
+h2{font-size:clamp(24px,4vw,34px);border-left:10px solid var(--yellow);padding-left:.4em;margin:1.8em 0 .5em}
+h3{color:var(--blue);margin:1.3em 0 .2em}
+p{margin:.55em 0}
+.box{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 18px;margin:14px 0}
+.box.y{border-color:var(--yellow)}.box.g{border-color:var(--green)}.box.r{border-color:var(--red)}
+.box b.t{display:block;color:var(--blue)}.box.r b.t{color:var(--red)}.box.g b.t{color:var(--green)}
+pre{background:var(--code);color:#eaf1ff;border-radius:12px;padding:12px 16px;margin:10px 0;font:15px/1.5 Consolas,"Courier New",monospace;overflow:auto}
+pre .o{color:#7ee0a8}pre .c{color:#9fb3d9}
+code{background:rgba(31,95,191,.14);padding:1px 7px;border-radius:6px;font-family:Consolas,monospace;font-size:.92em}
+ul,ol{margin:.4em 0;padding-left:1.3em}li{margin:.3em 0}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:.92em}
+th,td{border:2px solid var(--line);padding:6px 12px;text-align:left}
+th{background:var(--blue);color:#fff}
+svg{width:100%;max-width:560px;height:auto;display:block;margin:10px auto;background:var(--card);border:2px solid var(--line);border-radius:14px}
+svg text{fill:var(--ink);font:13px Segoe UI,sans-serif}
+details{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 16px;margin:8px 0}
+summary{cursor:pointer;font-weight:700}
+@media print{nav{display:none}h2{page-break-before:always}body{font-size:15px}}
+</style>
+</head>
+<body>
+<nav><a href="#c5">Ch 5 Distribution</a><a href="#c6">Ch 6 Correlation</a><a href="#pq">Practice</a></nav>
+<main>
+<h1>Statistics for Machine Learning 📊<br><small>Part 2: Chapters 5 and 6 (detailed)</small></h1>
+<p>Part 1 covered data types, mean, median, mode and spread. Here we learn <b>how data is shaped</b> (distribution, skewness) and <b>how two columns are related</b> (correlation).</p>
+
+<h2 id="c5">Chapter 5: Data Distribution</h2>
+<h3>5.1 What is a distribution?</h3>
+<p>A <b>distribution</b> shows which values of a column are common and which are rare. We usually see it as a <b>histogram</b>: the values are divided into groups (bins), and the height of each bar shows how many values fall in that group.</p>
+<p>Marks of 20 students:</p>
+<table><tr><th>Marks range</th><td>0-20</td><td>20-40</td><td>40-60</td><td>60-80</td><td>80-100</td></tr><tr><th>Students</th><td>1</td><td>3</td><td>8</td><td>6</td><td>2</td></tr></table>
+<svg id="hist" viewBox="0 0 400 220" role="img" aria-label="Histogram of marks, tallest bar at 40 to 60"></svg>
+<p>Most students are in the middle (40 to 60), very few at the two ends. The histogram makes this visible at a glance, which numbers alone cannot do.</p>
+<pre>import matplotlib.pyplot as plt
+marks = [10, 25, 30, 35, 45, 48, 50, 52, 55, 55, 58, 59, 62, 65, 70, 72, 75, 78, 85, 90]
+plt.hist(marks, bins=[0, 20, 40, 60, 80, 100])
+plt.show()</pre>
+<h3>5.2 Normal distribution (bell curve)</h3>
+<p>When the data is spread evenly on both sides of the centre, with most values near the middle and few at the extremes, the histogram looks like a bell. This is the <b>normal distribution</b>. Heights of people, exam marks of a big class, and measurement errors follow it.</p>
+<svg id="bell" viewBox="0 0 400 240" role="img" aria-label="Bell curve with standard deviation markers"></svg>
+<ul><li>Perfectly <b>symmetric</b>: left half is the mirror of the right half.</li><li><b>Mean = median = mode</b>, all at the centre.</li><li>It is fully described by only two numbers: the mean and the SD.</li></ul>
+<h3>5.3 The 68-95-99.7 rule</h3>
+<table><tr><th>Range</th><th>Share of data</th><th>Example: mean 60, SD 10</th></tr><tr><td>Mean ± 1 SD</td><td>68%</td><td>50 to 70</td></tr><tr><td>Mean ± 2 SD</td><td>95%</td><td>40 to 80</td></tr><tr><td>Mean ± 3 SD</td><td>99.7%</td><td>30 to 90</td></tr></table>
+<p>So in a class with mean 60 and SD 10, about 68 out of 100 students score between 50 and 70. Anyone beyond 3 SD (below 30 or above 90) is extremely rare, so we suspect an outlier or a special case.</p>
+<h3>5.4 Z-score: how many SDs away?</h3>
+<div class="box y"><b class="t">Formula</b>z = (value − mean) ÷ SD</div>
+<p>Mean 60, SD 10. A student scored 75: z = (75 − 60) ÷ 10 = <b>1.5</b>, so 1.5 SD above average. Another scored 45: z = (45 − 60) ÷ 10 = <b>−1.5</b>, so below average. Another scored 85: z = <b>2.5</b>, which is unusually high.</p>
+<pre>mean, sd = 60, 10
+for x in [75, 45, 85]:
+    print(x, (x - mean) / sd)
+<span class="o">75 1.5
+45 -1.5
+85 2.5</span></pre>
+<p>A common rule: |z| &gt; 3 means outlier. <b>ML use:</b> StandardScaler converts every value to its z-score so all features are on the same scale.</p>
+<h3>5.5 Skewness: when the shape is lopsided</h3>
+<p>Real data is often not symmetric. The long thin side of the histogram is called the <b>tail</b>, and skewness is named after the tail direction.</p>
+<svg id="skew" viewBox="0 0 600 170" role="img" aria-label="Three shapes: symmetric, right skewed, left skewed"></svg>
+<table><tr><th>Type</th><th>Tail</th><th>Mean vs Median</th><th>Example</th></tr><tr><td>Symmetric</td><td>Equal both sides</td><td>Mean ≈ Median</td><td>Heights, marks of big class</td></tr><tr><td>Right (positive) skew</td><td>Long tail to the right</td><td>Mean &gt; Median</td><td>Salary, house price, sales</td></tr><tr><td>Left (negative) skew</td><td>Long tail to the left</td><td>Mean &lt; Median</td><td>Marks of a very easy exam</td></tr></table>
+<p><b>Why does mean move?</b> The mean is pulled toward the tail, the median stays near the bulk of data. Salary 20, 22, 24, 25, 109: mean = 40, median = 24 → mean &gt; median → right skewed. Easy exam marks 30, 95, 96, 97, 98, 99: mean = 85.83, median = 96.5 → mean &lt; median → left skewed.</p>
+<pre>import pandas as pd, numpy as np
+sal = pd.Series([20, 22, 24, 25, 109])
+print(round(sal.skew(), 1))
+print(np.log10([10, 100, 1000, 10000]).tolist())
+<span class="o">2.2
+[1.0, 2.0, 3.0, 4.0]</span></pre>
+<p>Skew value: about 0 = symmetric, positive = right skewed, negative = left skewed. Beyond ±1 is strongly skewed.</p>
+<div class="box g"><b class="t">Use in ML</b>Many models (Linear Regression, KNN, Logistic Regression) work better with near-normal data. For a right skewed column, apply a <b>log transform</b>: it squeezes huge values (10, 100, 1000, 10000 become 1, 2, 3, 4) and makes the shape more symmetric. Also, use median instead of mean to fill missing values in skewed columns.</div>
+
+<h2 id="c6">Chapter 6: Correlation</h2>
+<h3>6.1 The idea</h3>
+<p>Do two columns <b>move together</b>? When study hours go up, do marks go up? When the price of a product goes up, does demand go down? <b>Correlation</b> measures this relation with one number <b>r</b> (Pearson correlation coefficient), always between −1 and +1.</p>
+<h3>6.2 Seeing it: scatter plot</h3>
+<p>Put one column on the x-axis and the other on the y-axis, one dot per row.</p>
+<svg id="sc" viewBox="0 0 600 200" role="img" aria-label="Three scatter plots: positive, none, negative"></svg>
+<table><tr><th>Direction</th><th>Meaning</th><th>Example</th></tr><tr><td>Positive (r near +1)</td><td>x increases, y increases</td><td>Study hours and marks</td></tr><tr><td>No relation (r near 0)</td><td>Dots scattered, no pattern</td><td>Shoe size and marks</td></tr><tr><td>Negative (r near −1)</td><td>x increases, y decreases</td><td>Price and demand</td></tr></table>
+<h3>6.3 Calculating r step by step</h3>
+<div class="box y"><b class="t">Formula</b>r = Σ(dx × dy) ÷ √( Σdx² × Σdy² ), where dx = x − mean of x and dy = y − mean of y</div>
+<p>Hours (x): 1, 2, 3, 4, 5 → mean 3. Marks (y): 50, 55, 65, 70, 80 → mean 64.</p>
+<div class="wrap"><table><tr><th>x</th><th>y</th><th>dx</th><th>dy</th><th>dx × dy</th><th>dx²</th><th>dy²</th></tr>
+<tr><td>1</td><td>50</td><td>−2</td><td>−14</td><td>28</td><td>4</td><td>196</td></tr>
+<tr><td>2</td><td>55</td><td>−1</td><td>−9</td><td>9</td><td>1</td><td>81</td></tr>
+<tr><td>3</td><td>65</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>4</td><td>70</td><td>1</td><td>6</td><td>6</td><td>1</td><td>36</td></tr>
+<tr><td>5</td><td>80</td><td>2</td><td>16</td><td>32</td><td>4</td><td>256</td></tr>
+<tr><th colspan="4">Total</th><th>75</th><th>10</th><th>570</th></tr></table></div>
+<p>r = 75 ÷ √(10 × 570) = 75 ÷ √5700 = 75 ÷ 75.5 = <b>0.99</b>. Very strong positive relation.</p>
+<pre>h = [1, 2, 3, 4, 5]
+m = [50, 55, 65, 70, 80]
+price  = [10, 20, 30, 40, 50]
+demand = [90, 70, 60, 40, 30]
+print(round(np.corrcoef(h, m)[0, 1], 2))
+print(round(np.corrcoef(price, demand)[0, 1], 2))
+<span class="o">0.99
+-0.99</span></pre>
+<h3>6.4 Reading the value of r</h3>
+<table><tr><th>r</th><th>Strength</th></tr><tr><td>0.9 to 1.0 (or −0.9 to −1.0)</td><td>Very strong</td></tr><tr><td>0.7 to 0.9</td><td>Strong</td></tr><tr><td>0.4 to 0.7</td><td>Moderate</td></tr><tr><td>0.1 to 0.4</td><td>Weak</td></tr><tr><td>0 to 0.1</td><td>Almost none</td></tr></table>
+<p>The sign tells the direction (+ together, − opposite). The size (ignoring sign) tells the strength.</p>
+<div class="box r"><b class="t">Warning 1: Correlation is NOT causation</b>Ice-cream sales and drowning cases rise together in summer. Ice cream does not cause drowning: a hidden reason, hot weather, increases both. Correlation only says "move together", it never proves "one causes the other".</div>
+<div class="box r"><b class="t">Warning 2: r sees only straight-line relations</b>x = −2, −1, 0, 1, 2 and y = 4, 1, 0, 1, 4 (y = x²). They are perfectly related, but r = 0, because the pattern is a curve. So always draw a scatter plot, do not trust r alone.</div>
+<h3>6.5 Correlation matrix</h3>
+<p>With many columns, we calculate r for every pair at once.</p>
+<pre>df = pd.DataFrame({"hours": h, "marks": m})
+print(df.corr().round(2))
+<span class="o">       hours  marks
+hours   1.00   0.99
+marks   0.99   1.00</span></pre>
+<p>The diagonal is always 1 (a column with itself). In real projects this is drawn as a colour heatmap (<code>seaborn.heatmap(df.corr())</code>). For ordinal data or curved-but-always-rising relations use <code>df.corr(method="spearman")</code>.</p>
+<div class="box g"><b class="t">Use in ML</b><b>1. Feature selection:</b> keep columns that correlate strongly with the target (house price vs area). <b>2. Multicollinearity:</b> if two input columns correlate very strongly with each other (area in sq.ft and area in sq.m, r = 1), they carry the same information and confuse models like Linear Regression, so drop one. <b>3. Understanding data</b> before modelling.</div>
+
+<h2 id="pq">Practice Questions (click to see the answer)</h2>
+<details><summary>Q1. Marks have mean 50 and SD 5. In what range do 68% and 95% of students lie?</summary>68%: 45 to 55. 95%: 40 to 60.</details>
+<details><summary>Q2. Mean 60, SD 5. Find the z-score of 70.</summary>z = (70 − 60) ÷ 5 = 2.</details>
+<details><summary>Q3. Mean 60, SD 10. Find the z-score of 45 and say if it is above or below average.</summary>z = (45 − 60) ÷ 10 = −1.5. Below average.</details>
+<details><summary>Q4. A column has mean 80 and median 65. What is the skew type and which average is better?</summary>Mean &gt; median, so right skewed. The median is better.</details>
+<details><summary>Q5. House prices are right skewed. What can we do before using Linear Regression?</summary>Apply a log transform to the price column to make it more symmetric.</details>
+<details><summary>Q6. r = 0.02 between shoe size and marks. What does it mean?</summary>Almost no linear relation.</details>
+<details><summary>Q7. r = −0.9 between price and demand. Explain.</summary>Strong negative relation: when price increases, demand decreases. It does not prove price is the only cause.</details>
+<details><summary>Q8. Two input features have r = 0.98. What should we do?</summary>They repeat the same information (multicollinearity), so drop one of them.</details>
+</main>
+<script>
+(function(){
+var c='#1f5fbf',R='#c0392b',s='<line x1="30" y1="190" x2="380" y2="190" stroke="#888"/>',v=[1,3,8,6,2],lab=['0-20','20-40','40-60','60-80','80-100'];
+v.forEach(function(n,k){var h=n*20;s+='<rect x="'+(45+k*68)+'" y="'+(190-h)+'" width="62" height="'+h+'" fill="'+c+'"/><text x="'+(76+k*68)+'" y="'+(184-h)+'" text-anchor="middle">'+n+'</text><text x="'+(76+k*68)+'" y="208" text-anchor="middle">'+lab[k]+'</text>'});
+document.getElementById('hist').innerHTML=s;
+var b='',p=[];
+for(var x=-3.5;x<=3.51;x+=.1)p.push((200+x*50).toFixed(1)+','+(200-170*Math.exp(-x*x/2)).toFixed(1));
+b+='<polyline points="'+p.join(' ')+'" fill="none" stroke="'+c+'" stroke-width="3"/><line x1="20" y1="200" x2="380" y2="200" stroke="#888"/>';
+[[-3,'-3 SD'],[-2,'-2'],[-1,'-1'],[0,'mean'],[1,'+1'],[2,'+2'],[3,'+3 SD']].forEach(function(t){var X=200+t[0]*50;b+='<line x1="'+X+'" y1="30" x2="'+X+'" y2="200" stroke="#ffd43b" stroke-dasharray="4"/><text x="'+X+'" y="218" text-anchor="middle">'+t[1]+'</text>'});
+b+='<text x="200" y="120" text-anchor="middle" font-weight="700">68%</text><text x="200" y="22" text-anchor="middle">95% within ±2 SD, 99.7% within ±3 SD</text>';
+document.getElementById('bell').innerHTML=b;
+var sk='',T=['Symmetric','Right skewed','Left skewed'],A=[[1,3,6,9,6,3,1],[2,9,7,4,2,1,1],[1,1,2,4,7,9,2]];
+A.forEach(function(a,j){var ox=10+j*198;a.forEach(function(n,k){sk+='<rect x="'+(ox+k*26)+'" y="'+(130-n*12)+'" width="24" height="'+(n*12)+'" fill="'+[c,R,'#12805c'][j]+'"/>'});sk+='<line x1="'+ox+'" y1="130" x2="'+(ox+182)+'" y2="130" stroke="#888"/><text x="'+(ox+91)+'" y="155" text-anchor="middle">'+T[j]+'</text>'});
+document.getElementById('skew').innerHTML=sk;
+var P=[[[1,50],[2,55],[3,65],[4,70],[5,80]],[[1,60],[2,40],[3,70],[4,45],[5,55]],[[1,90],[2,70],[3,60],[4,40],[5,30]]],N=['r = +0.99','r = -0.07','r = -0.99'],q='';
+P.forEach(function(pts,j){var ox=10+j*198;q+='<rect x="'+ox+'" y="10" width="180" height="150" fill="none" stroke="#888"/>';pts.forEach(function(d){q+='<circle cx="'+(ox+20+d[0]*28)+'" cy="'+(150-(d[1]-20)*1.5)+'" r="6" fill="'+R+'"/>'});q+='<text x="'+(ox+90)+'" y="185" text-anchor="middle">'+N[j]+'</text>'});
+document.getElementById('sc').innerHTML=q;
+})();
+</script>
+</body>
+</html>
